@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACTIVITY LEDGER — Учёт активности альянса</title>
+<style>
+:root{
+  --bg:#0b0f14; --panel:#131a23; --panel2:#1a222e; --line:#263041; --line2:#31405a;
+  --text:#e8edf4; --muted:#8fa0b5; --accent:#f5a623; --accent2:#ffc861;
+  --green:#4ade80; --yellow:#facc15; --orange:#fb923c;
+  --blue:#60a5fa; --purple:#c084fc; --red:#f87171;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif; font-size:15px}
+body{min-height:100vh; background:
+  radial-gradient(1200px 500px at 80% -10%, rgba(245,166,35,.07), transparent 60%),
+  radial-gradient(900px 400px at 0% 100%, rgba(45,212,191,.05), transparent 60%),
+  var(--bg)}
+.wrap{max-width:1180px; margin:0 auto; padding:20px 16px 60px}
+header{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px}
+.brand h1{font-size:22px; letter-spacing:.06em; font-weight:800}
+.brand h1 span{color:var(--accent)}
+.brand .sub{color:var(--muted); font-size:13px; margin-top:4px; letter-spacing:.05em}
+.hbtns{display:flex; gap:8px; flex-wrap:wrap}
+button{font:inherit; cursor:pointer; border:none; border-radius:10px}
+.btn{background:var(--panel2); color:var(--text); border:1px solid var(--line2); padding:9px 14px; font-size:13px; font-weight:600; letter-spacing:.03em; transition:.15s}
+.btn:hover{border-color:var(--accent); color:var(--accent2)}
+.btn.primary{background:linear-gradient(135deg,#f5a623,#e07b1f); color:#161006; border:none}
+.btn.primary:hover{filter:brightness(1.08); color:#161006}
+.btn.danger{border-color:#5b2626; color:var(--red)}
+.btn.danger:hover{border-color:var(--red); background:#2a1414}
+.btn.ghost{background:transparent}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:16px}
+.info{font-size:13px; color:var(--muted); line-height:1.55}
+.info b{color:var(--text)}
+.info .em{color:var(--accent2)}
+.lockbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px}
+.lockpill{display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.06em}
+.lockpill.view{background:#241a08; color:var(--accent2); border:1px solid #5a3d0d}
+.lockpill.edit{background:#0e2a1c; color:var(--green); border:1px solid #1d5c3c}
+.tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.tab{padding:10px 16px; border-radius:10px; background:var(--panel); border:1px solid var(--line); color:var(--muted); font-weight:700; font-size:13px; letter-spacing:.03em}
+.tab:hover{color:var(--text)}
+.tab.active{background:linear-gradient(135deg,#2a1f0a,#241a08); border-color:var(--accent); color:var(--accent2)}
+.tab .cnt{opacity:.65; font-weight:500; margin-left:6px}
+.tab.add{border-style:dashed}
+.note{font-size:12.5px; color:var(--muted); background:#111823; border-left:3px solid var(--accent); padding:9px 12px; border-radius:0 8px 8px 0; margin-bottom:14px; line-height:1.5}
+.chips{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:16px}
+.chip{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+.chip .k{font-size:11px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase}
+.chip .v{font-size:19px; font-weight:800; margin-top:4px; font-variant-numeric:tabular-nums}
+.chip .s{font-size:11.5px; color:var(--muted); margin-top:2px}
+.toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+.toolbar input[type=text]{flex:1; min-width:180px; background:var(--panel2); border:1px solid var(--line2); color:var(--text); border-radius:10px; padding:9px 12px; font:inherit; outline:none}
+.toolbar input[type=text]:focus{border-color:var(--accent)}
+.toolbar select{background:var(--panel2); border:1px solid var(--line2); color:var(--text); border-radius:10px; padding:9px 10px; font:inherit; outline:none}
+.tblbox{overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--panel)}
+table{width:100%; border-collapse:collapse; min-width:640px}
+th{position:sticky; top:0; background:#182130; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:left; padding:11px 12px; border-bottom:1px solid var(--line2); cursor:pointer; user-select:none; white-space:nowrap}
+th.num,td.num{text-align:right}
+td{padding:9px 12px; border-bottom:1px solid #1b2330; font-size:14px; vertical-align:middle}
+tbody tr:hover{background:#182234}
+tbody tr:last-child td{border-bottom:none}
+td .place{color:var(--muted); font-variant-numeric:tabular-nums; font-weight:700}
+td .pname{font-weight:600}
+td .points{font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent2)}
+.editable td .points{cursor:pointer}
+.editable td .points:hover{text-decoration:underline dotted}
+.pill{display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:.02em; white-space:nowrap}
+.st-top{background:#052e16; color:#86efac; border:1px solid #14532d}
+.st-active{background:#0b2f1e; color:var(--green); border:1px solid #1c5a3a}
+.st-medium{background:#292005; color:var(--yellow); border:1px solid #5c4a0d}
+.st-low{background:#2a1c08; color:var(--orange); border:1px solid #5c3a12}
+.st-tried{background:#0c1e33; color:var(--blue); border:1px solid #1e4a75}
+.st-special{background:#2a1240; color:var(--purple); border:1px solid #5b2d8a}
+.st-penalized{background:#331111; color:var(--red); border:1px solid #6b2020}
+.st-none{background:#1c2430; color:var(--muted); border:1px solid #2a3547}
+.badge-spec{font-size:11px; color:var(--purple); border:1px solid #5b2d8a; border-radius:6px; padding:1px 6px; margin-left:6px}
+.badge-reward{font-size:11px; margin-left:6px; padding:1px 6px; border-radius:6px}
+.rew-yes{background:#0b2f1e; color:var(--green); border:1px solid #1c5a3a}
+.rew-no{background:#2a1212; color:var(--red); border:1px solid #5c2222}
+.rowbtn{background:transparent; border:1px solid var(--line2); color:var(--muted); border-radius:8px; padding:5px 9px; font-size:12px; margin-left:6px}
+.rowbtn:hover{color:var(--accent2); border-color:var(--accent)}
+.rowbtn.del:hover{color:var(--red); border-color:var(--red)}
+.totals{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px}
+.totals h3{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:10px}
+.totals ul{list-style:none}
+.totals li{display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px dashed #222c3c; font-size:13.5px}
+.totals li:last-child{border-bottom:none}
+.totals li span:last-child{font-variant-numeric:tabular-nums; font-weight:700}
+.legend{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.muted{color:var(--muted)}
+.empty{padding:40px; text-align:center; color:var(--muted)}
+dialog{background:var(--panel); color:var(--text); border:1px solid var(--line2); border-radius:16px; padding:0; max-width:440px; width:92vw}
+dialog::backdrop{background:rgba(4,8,12,.7)}
+.dlg{padding:22px}
+.dlg h3{font-size:16px; margin-bottom:6px; letter-spacing:.03em}
+.dlg .sub{font-size:12.5px; color:var(--muted); margin-bottom:16px; line-height:1.5}
+.dlg label{display:block; font-size:12px; color:var(--muted); margin:12px 0 5px; letter-spacing:.04em}
+.dlg input[type=text],.dlg input[type=password],.dlg input[type=number],.dlg select,.dlg textarea{width:100%; background:var(--panel2); border:1px solid var(--line2); color:var(--text); border-radius:10px; padding:10px 12px; font:inherit; outline:none}
+.dlg input:focus,.dlg select:focus,.dlg textarea:focus{border-color:var(--accent)}
+.dlg .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.dlg .actions{display:flex; gap:8px; margin-top:18px; flex-wrap:wrap}
+.dlg .err{color:var(--red); font-size:12.5px; margin-top:10px; min-height:16px}
+.check{display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px}
+.check input{accent-color:var(--accent); width:16px; height:16px}
+.linklike{background:none; border:none; color:var(--accent2); font-size:12.5px; padding:0; text-decoration:underline; margin-top:12px}
+footer{margin-top:30px; text-align:center; color:#5c6b80; font-size:12px}
+.loading{position:fixed; inset:0; background:rgba(4,8,12,.8); display:flex; align-items:center; justify-content:center; z-index:50; font-size:14px; color:var(--accent2); letter-spacing:.05em}
+.hidden{display:none !important}
+@media (max-width:640px){ .brand h1{font-size:18px} .chip .v{font-size:16px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>ACTIVITY <span>LEDGER</span> — Учёт активности альянса</h1>
+      <div class="sub">DOOMSDAY: LAST SURVIVOR — ЛЕГИОН [_BLS]</div>
+    </div>
+    <div class="hbtns">
+      <button class="btn" onclick="openSettings()" id="btnSettings" title="Настройки">⚙ Настройки</button>
+      <button class="btn" onclick="toggleLock()" id="btnLock">🔒 Режим просмотра</button>
+    </div>
+  </header>
+
+  <div class="lockbar">
+    <span class="lockpill view" id="lockpill">🔒 РЕЖИМ ПРОСМОТРА</span>
+    <span class="info" id="lockhint" style="margin-left:8px"></span>
+  </div>
+
+  <div class="card info" id="storageCard"></div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="note" id="evNote"></div>
+  <div class="chips" id="chips"></div>
+
+  <div class="toolbar">
+    <input type="text" id="q" placeholder="Поиск игрока…" oninput="ui.q=this.value; renderTable()">
+    <select id="f" onchange="ui.filter=this.value; renderTable()">
+      <option value="all">Все статусы</option>
+      <option value="top">топ-актив</option>
+      <option value="active">активный</option>
+      <option value="medium">средняя активность</option>
+      <option value="low">низкая активность</option>
+      <option value="tried">старался, но мало силы</option>
+      <option value="special">особый</option>
+      <option value="penalized">оштрафован</option>
+      <option value="none">без результата</option>
+    </select>
+    <select id="srt" onchange="ui.sort=this.value; renderTable()">
+      <option value="pts">По очкам ↓</option>
+      <option value="name">По имени А–Я</option>
+    </select>
+    <button class="btn primary" onclick="openPlayer(null)">+ Добавить участника</button>
+    <button class="btn" onclick="exportCSV()" title="Скачать CSV текущего события">⤓ CSV</button>
+  </div>
+
+  <div class="tblbox" id="tblbox"><table id="tbl"></table></div>
+  <div class="empty hidden" id="emptyBox">Нет участников под текущий фильтр</div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="totals">
+      <div>
+        <h3>Итоги легиона</h3>
+        <ul id="totalsList"></ul>
+      </div>
+      <div>
+        <h3>Разбивка по статусам</h3>
+        <ul id="statusBreak"></ul>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>ACTIVITY LEDGER · версия 1.0 · данные переносятся между устройствами через экспорт/импорт JSON в настройках</footer>
+</div>
+
+<dialog id="dlgPin"><div class="dlg">
+  <h3>Доступ к редактированию</h3>
+  <div class="sub">Введите PIN, чтобы вносить изменения</div>
+  <input type="password" id="pinInput" placeholder="PIN" autocomplete="off">
+  <div class="err" id="pinErr"></div>
+  <div class="actions">
+    <button class="btn primary" onclick="confirmPin()">Подтвердить</button>
+    <button class="btn ghost" onclick="closeDlg('dlgPin')">Отмена</button>
+  </div>
+  <button class="linklike" onclick="closeDlg('dlgPin'); openDlg('dlgCode')">Забыли PIN? Восстановить по кодовому слову</button>
+</div></dialog>
+
+<dialog id="dlgCode"><div class="dlg">
+  <h3>Восстановление доступа</h3>
+  <div class="sub">Введите кодовое слово — PIN будет показан на экране</div>
+  <input type="text" id="codeInput" placeholder="Кодовое слово" autocomplete="off">
+  <div class="err" id="codeErr"></div>
+  <div class="actions">
+    <button class="btn primary" onclick="confirmCode()">Показать PIN</button>
+    <button class="btn ghost" onclick="closeDlg('dlgCode')">Отмена</button>
+  </div>
+</div></dialog>
+
+<dialog id="dlgPlayer"><div class="dlg">
+  <h3 id="plTitle">Участник</h3>
+  <div class="sub" id="plSub"></div>
+  <input type="hidden" id="plId">
+  <label>Имя игрока</label>
+  <input type="text" id="plName">
+  <label>Имя в текущем событии (если в таблице оно записано иначе)</label>
+  <input type="text" id="plAlias" placeholder="как в таблице результатов">
+  <div class="row2">
+    <div><label>Очки</label><input type="number" id="plPts" min="0" step="1"></div>
+    <div><label>Статус</label><select id="plSt"></select></div>
+  </div>
+  <div class="check"><input type="checkbox" id="plSpecial"><label for="plSpecial" style="margin:0">⭐ Особый участник (список «особых»)</label></div>
+  <label>Заметка</label>
+  <textarea id="plNote" rows="2" placeholder="необязательно"></textarea>
+  <div class="err" id="plErr"></div>
+  <div class="actions">
+    <button class="btn primary" onclick="savePlayer()">Сохранить</button>
+    <button class="btn ghost" onclick="closeDlg('dlgPlayer')">Отмена</button>
+    <button class="btn danger" id="plDel" onclick="deletePlayer()">Удалить участника</button>
+  </div>
+</div></dialog>
+
+<dialog id="dlgEvent"><div class="dlg">
+  <h3 id="evTitle">Событие</h3>
+  <label>Название</label><input type="text" id="evName">
+  <label>Примечание (показывается над таблицей)</label><textarea id="evNoteText" rows="2"></textarea>
+  <div class="row2">
+    <div><label>Порог награды (0 = нет)</label><input type="number" id="evReward" min="0" step="1"></div>
+    <div><label>Критический порог</label><input type="number" id="evCrit" min="0" step="1"></div>
+  </div>
+  <div class="row2">
+    <div><label>Порог «активный»</label><input type="number" id="evAct" min="0" step="1"></div>
+    <div><label>Порог «средняя активность»</label><input type="number" id="evMed" min="0" step="1"></div>
+  </div>
+  <div class="row2">
+    <div><label>Порог «низкая активность»</label><input type="number" id="evLow" min="0" step="1"></div>
+    <div></div>
+  </div>
+  <div class="err" id="evErr"></div>
+  <div class="actions">
+    <button class="btn primary" onclick="saveEvent()">Сохранить</button>
+    <button class="btn ghost" onclick="closeDlg('dlgEvent')">Отмена</button>
+    <button class="btn danger hidden" id="evDel" onclick="deleteEvent()">Удалить событие</button>
+  </div>
+</div></dialog>
+
+<dialog id="dlgSettings"><div class="dlg">
+  <h3>Настройки</h3>
+  <div class="sub">PIN и кодовое слово, пороги статусов, перенос данных</div>
+  <div class="row2">
+    <div><label>Новый PIN</label><input type="text" id="stPin"></div>
+    <div><label>Кодовое слово</label><input type="text" id="stCode"></div>
+  </div>
+  <label>Порог «активный», очков и более</label><input type="number" id="stAct" step="1">
+  <label>Порог «средняя активность»</label><input type="number" id="stMed" step="1">
+  <label>Порог «низкая активность»</label><input type="number" id="stLow" step="1">
+  <label>Критический порог (меньше — тревожная статистика)</label><input type="number" id="stCrit" step="1">
+  <div class="err" id="stErr"></div>
+  <div class="actions">
+    <button class="btn primary" onclick="saveSettings()">Сохранить</button>
+    <button class="btn ghost" onclick="closeDlg('dlgSettings')">Отмена</button>
+  </div>
+  <div class="actions">
+    <button class="btn" onclick="exportJSON()">⤓ Экспорт JSON</button>
+    <label class="btn" style="display:inline-flex;align-items:center">⤒ Импорт JSON<input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(this)"></label>
+  </div>
+</div></dialog>
+
+<div class="loading hidden" id="loading">⏳ подключение…</div>
+
+<script>
+const LS_KEY = 'bls_activity_ledger_v1';
+// Для синхронизации между устройствами в реальном времени вставьте сюда конфиг Firebase
+// (консоль Firebase → настройки проекта → ваши приложения → конфигурация веб-приложения).
+// Пример: const FB_CONFIG = { apiKey:"...", authDomain:"...", databaseURL:"...", projectId:"...", ... };
+const FB_CONFIG = null;
+
+const DEFAULT_DATA = {"pin": "1234", "codeword": "doomsday", "events": [{"id": "arch", "title": "Архипелаг (Archipelago)", "note": "Водное ранжирование игроков легиона [_BLS]. Статусы: активный — больше 10 000 000 очков; средняя активность — больше 7 000 000 (кроме «особых»); старался, но мало силы — особые; низкая активность — меньше 7 000 000; оштрафован — меньше 4 000 000 очков.", "type": "standard", "rewardMin": null, "thresholds": {"active": 10000000, "medium": 7000000, "low": 4000000, "critical": 1500000}}, {"id": "rusty", "title": "Ржавые пустоши (Rusty Wastelands)", "note": "Награды получают только участники с результатом не ниже 2 000 000 очков.", "type": "custom", "rewardMin": 2000000, "thresholds": {"active": 10000000, "medium": 7000000, "low": 4000000, "critical": 1500000}}], "players": [{"id": "666bacteria", "name": "666bacteria", "special": false, "pts": {"arch": 89345670, "rusty": 18512304}, "st": {"arch": "active", "rusty": "auto"}, "ranks": {"arch": 10, "rusty": 13}, "names": {"rusty": "[BLS]666bacteria"}}, {"id": "BobiTox", "name": "BobiTox", "special": false, "pts": {"arch": 64466210, "rusty": 103980432}, "st": {"arch": "active", "rusty": "top"}, "ranks": {"arch": 11, "rusty": 1}, "names": {"rusty": "[BLS]≋ BobiTox ≋"}}, {"id": "ZealotZ", "name": "ZealotZ", "special": false, "pts": {"arch": 46309809, "rusty": 43378767}, "st": {"arch": "active", "rusty": "top"}, "ranks": {"arch": 16, "rusty": 5}, "names": {"rusty": "[BLS] ZealotZ"}}, {"id": "Fedor701", "name": "Fedor701", "special": false, "pts": {"arch": 32367940, "rusty": 50804961}, "st": {"arch": "active", "rusty": "top"}, "ranks": {"arch": 24, "rusty": 3}, "names": {"rusty": "[BLS]blsFedor701"}}, {"id": "Kefire", "name": "Kefire", "special": false, "pts": {"arch": 28455996, "rusty": 41429795}, "st": {"arch": "active", "rusty": "auto"}, "ranks": {"arch": 29, "rusty": 7}, "names": {"rusty": "[BLS] Kefire"}}, {"id": "Gomeralex", "name": "Gomeralex", "special": false, "pts": {"arch": 22974462, "rusty": 30110994}, "st": {"arch": "active", "rusty": "auto"}, "ranks": {"arch": 34, "rusty": 10}, "names": {"rusty": "[BLS] Gomeralex"}}, {"id": "madara", "name": "madara", "special": false, "pts": {"arch": 22963011, "rusty": 58126604}, "st": {"arch": "active", "rusty": "top"}, "ranks": {"arch": 35, "rusty": 2}, "names": {"rusty": "[BLS] madara ·"}}, {"id": "ДЖVaizet", "name": "ДЖVaizet", "special": false, "pts": {"arch": 22040478, "rusty": 21728665}, "st": {"arch": "active", "rusty": "auto"}, "ranks": {"arch": 39, "rusty": 12}, "names": {"rusty": "[BLS] ДЖVaizet"}}, {"id": "Archibald", "name": "Archibald", "special": false, "pts": {"arch": 21736168, "rusty": 45566434}, "st": {"arch": "active", "rusty": "top"}, "ranks": {"arch": 41, "rusty": 4}, "names": {"rusty": "[BLS] blsArchibald"}}, {"id": "RazZeR", "name": "RazZeR", "special": false, "pts": {"arch": 20739887}, "st": {"arch": "active"}, "ranks": {"arch": 43}, "names": {}}, {"id": "SVR1415", "name": "SVR1415", "special": false, "pts": {"arch": 18576983, "rusty": 13872240}, "st": {"arch": "active", "rusty": "auto"}, "ranks": {"arch": 50, "rusty": 18}, "names": {"rusty": "[BLS]SVR1415"}}, {"id": "goma36", "name": "goma36", "special": false, "pts": {"arch": 18004049}, "st": {"arch": "active"}, "ranks": {"arch": 54}, "names": {}}, {"id": "_ xOD_WordVoid", "name": "_ xOD_WordVoid", "special": false, "pts": {"arch": 16095909, "rusty": 37604885}, "st": {"arch": "active", "rusty": "auto"}, "ranks": {"arch": 62, "rusty": 8}, "names": {"rusty": "[BLS] blsWordVoid"}}, {"id": "qweryell", "name": "qweryell", "special": false, "pts": {"arch": 15571468, "rusty": 766336}, "st": {"arch": "active", "rusty": "penalized"}, "ranks": {"arch": 65, "rusty": 60}, "names": {"rusty": "[BLS] qweryell"}}, {"id": "Raffaella", "name": "Raffaella", "special": false, "pts": {"arch": 10684757}, "st": {"arch": "active"}, "ranks": {"arch": 86}, "names": {}}, {"id": "wzwzw", "name": "wzwzw", "special": false, "pts": {"arch": 10303734, "rusty": 11020407}, "st": {"arch": "active", "rusty": "auto"}, "ranks": {"arch": 89, "rusty": 24}, "names": {"rusty": "[BLS] wzwzw"}}, {"id": "AkuyanZX", "name": "AkuyanZX", "special": true, "pts": {"arch": 7906471, "rusty": 10197481}, "st": {"arch": "tried", "rusty": "auto"}, "ranks": {"arch": 119, "rusty": 28}, "names": {"rusty": "[BLS] AkuyanZX"}}, {"id": "AmigoRU", "name": "AmigoRU", "special": true, "pts": {"arch": 4095855, "rusty": 8920864}, "st": {"arch": "tried", "rusty": "penalized"}, "ranks": {"arch": 184, "rusty": 34}, "names": {"rusty": "[BLS] AmigoRU"}}, {"id": "BUBLIIK", "name": "BUBLIIK", "special": true, "pts": {"arch": 3798490, "rusty": 30057565}, "st": {"arch": "tried", "rusty": "auto"}, "ranks": {"arch": 198, "rusty": 11}, "names": {"rusty": "[BLS]BUBLIIK"}}, {"id": "MRHarLi", "name": "MRHarLi", "special": true, "pts": {"arch": 2761077, "rusty": 1563807}, "st": {"arch": "tried", "rusty": "special"}, "ranks": {"arch": 222, "rusty": 56}, "names": {"rusty": "[BLS] MRHarLI"}}, {"id": "Abtin1986", "name": "Abtin1986", "special": false, "pts": {"arch": 8198353, "rusty": 11974096}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 115, "rusty": 22}, "names": {"rusty": "[BLS]Abtin1986"}}, {"id": "super_s_ryu", "name": "super_s_ryu", "special": false, "pts": {"arch": 7894475, "rusty": 12115113}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 120, "rusty": 21}, "names": {"rusty": "[BLS] super_s_ryu"}}, {"id": "SLUICIFER", "name": "SLUICIFER", "special": false, "pts": {"arch": 7820410, "rusty": 3993638}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 121, "rusty": 46}, "names": {"rusty": "[BLS]SLUICIFER"}}, {"id": "_KIAN_", "name": "_KIAN_", "special": false, "pts": {"arch": 7677937, "rusty": 10285358}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 123, "rusty": 27}, "names": {"rusty": "[BLS]_KIAN_"}}, {"id": "palanik", "name": "palanik", "special": false, "pts": {"arch": 7489561, "rusty": 2416692}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 128, "rusty": 50}, "names": {"rusty": "[BLS] palanik"}}, {"id": "Cyberus88", "name": "Cyberus88", "special": false, "pts": {"arch": 7267582, "rusty": 10995588}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 130, "rusty": 25}, "names": {"rusty": "[BLS]Cyberus88"}}, {"id": "DevilDesire", "name": "DevilDesire", "special": false, "pts": {"arch": 6825893, "rusty": 15159209}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 137, "rusty": 16}, "names": {"rusty": "[BLS] DevilDesire"}}, {"id": "NADIACHIFF", "name": "NADIACHIFF", "special": false, "pts": {"arch": 6743346, "rusty": 9403959}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 138, "rusty": 32}, "names": {"rusty": "[BLS]NADIACHIFF"}}, {"id": "Poborský", "name": "Poborský", "special": false, "pts": {"arch": 6466546, "rusty": 7438970}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 141, "rusty": 37}, "names": {"rusty": "[BLS] Poborsky"}}, {"id": "D_Yukiya", "name": "D_Yukiya", "special": false, "pts": {"arch": 6387592, "rusty": 4797184}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 143, "rusty": 42}, "names": {"rusty": "[BLS] D_Yukiya"}}, {"id": "MelVaN", "name": "MelVaN", "special": false, "pts": {"arch": 6298276, "rusty": 4535071}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 145, "rusty": 44}, "names": {"rusty": "[BLS] MelVaN"}}, {"id": "EddyEdson", "name": "EddyEdson", "special": false, "pts": {"arch": 5903998, "rusty": 5371972}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 150, "rusty": 41}, "names": {"rusty": "[BLS] EddyEdson"}}, {"id": "SUPPERANT", "name": "SUPPERANT", "special": false, "pts": {"arch": 5777002, "rusty": 11391911}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 152, "rusty": 23}, "names": {"rusty": "[BLS]SUPPERANT"}}, {"id": "RomanKam", "name": "RomanKam", "special": false, "pts": {"arch": 5591595}, "st": {"arch": "auto"}, "ranks": {"arch": 154}, "names": {}}, {"id": "7ой", "name": "7ой", "special": false, "pts": {"arch": 4981067, "rusty": 15667183}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 163, "rusty": 15}, "names": {"rusty": "[BLS]7ой"}}, {"id": "QuietLand", "name": "QuietLand", "special": false, "pts": {"arch": 4884790, "rusty": 12477718}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 167, "rusty": 19}, "names": {"rusty": "[BLS] QuietLand"}}, {"id": "HelloJina", "name": "HelloJina", "special": false, "pts": {"arch": 4823276}, "st": {"arch": "auto"}, "ranks": {"arch": 168}, "names": {}}, {"id": "shpililo", "name": "shpililo", "special": false, "pts": {"arch": 4737556, "rusty": 15848007}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 173, "rusty": 14}, "names": {"rusty": "[BLS] shpililo"}}, {"id": "rainy10", "name": "rainy10", "special": false, "pts": {"arch": 4601319, "rusty": 2755983}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 175, "rusty": 49}, "names": {"rusty": "[BLS]rainy10"}}, {"id": "civichonda", "name": "civichonda", "special": false, "pts": {"arch": 4328498, "rusty": 4735776}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 180, "rusty": 43}, "names": {"rusty": "[BLS] civichonda"}}, {"id": "FENDI1", "name": "FENDI1", "special": false, "pts": {"arch": 4230366, "rusty": 2136000}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 183, "rusty": 53}, "names": {"rusty": "[BLS]FENDI1"}}, {"id": "Gringoloco", "name": "Gringoloco", "special": false, "pts": {"arch": 3992139, "rusty": 9404932}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 188, "rusty": 31}, "names": {"rusty": "[BLS] Gringoloco"}}, {"id": "Tetrizz10", "name": "Tetrizz10", "special": false, "pts": {"arch": 3496036, "rusty": 12216790}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 203, "rusty": 20}, "names": {"rusty": "[BLS]Tetrizz10"}}, {"id": "Kotovin", "name": "Kotovin", "special": false, "pts": {"arch": 3226679, "rusty": 14339755}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 208, "rusty": 17}, "names": {"rusty": "[BLS] Kotovin"}}, {"id": "FFNoctis", "name": "FFNoctis", "special": false, "pts": {"arch": 3211160, "rusty": 624000}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 209, "rusty": 64}, "names": {"rusty": "[BLS] FFNoctis"}}, {"id": "eberleClã", "name": "eberleClã", "special": false, "pts": {"arch": 2977129, "rusty": 1685914}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 217, "rusty": 55}, "names": {"rusty": "[BLS] eberleClä"}}, {"id": "馬克白", "name": "馬克白", "special": false, "pts": {"arch": 2701442, "rusty": 288000}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 224, "rusty": 68}, "names": {"rusty": "[BLS] 馬克白"}}, {"id": "Aminpasha", "name": "Aminpasha", "special": false, "pts": {"arch": 2390005, "rusty": 2927070}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 239, "rusty": 48}, "names": {"rusty": "[BLS]Aminpasha"}}, {"id": "lacuts", "name": "lacuts", "special": false, "pts": {"arch": 2358862, "rusty": 9294353}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 242, "rusty": 33}, "names": {"rusty": "[BLS] lacuts"}}, {"id": "pablindn", "name": "pablindn", "special": false, "pts": {"arch": 2307254, "rusty": 9804380}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 244, "rusty": 29}, "names": {"rusty": "[BLS] pablindn"}}, {"id": "SevenXP", "name": "SevenXP", "special": false, "pts": {"arch": 2069522, "rusty": 2933486}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 252, "rusty": 47}, "names": {"rusty": "[BLS] SevenXP"}}, {"id": "Тавик", "name": "Тавик", "special": false, "pts": {"arch": 2059214, "rusty": 9524230}, "st": {"arch": "auto", "rusty": "auto"}, "ranks": {"arch": 253, "rusty": 30}, "names": {"rusty": "[BLS] Тавик"}}, {"id": "MatchaNomNom", "name": "MatchaNomNom", "special": false, "pts": {"arch": 1949296, "rusty": 7002334}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 259, "rusty": 38}, "names": {"rusty": "[BLS] MatchaNomNom"}}, {"id": "JNYBLAZE777", "name": "JNYBLAZE777", "special": false, "pts": {"arch": 1818620, "rusty": 5491443}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 263, "rusty": 40}, "names": {"rusty": "[BLS]JNYBLAZE777"}}, {"id": "Aidjin", "name": "Aidjin", "special": false, "pts": {"arch": 1676679, "rusty": 2373933}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 268, "rusty": 51}, "names": {"rusty": "[BLS] Aidjin"}}, {"id": "Horaximus", "name": "Horaximus", "special": false, "pts": {"arch": 1666066, "rusty": 686475}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 269, "rusty": 63}, "names": {"rusty": "[BLS] Horaximus"}}, {"id": "Ledokoin", "name": "Ledokoin", "special": false, "pts": {"arch": 1543000, "rusty": 691233}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 274, "rusty": 62}, "names": {"rusty": "[BLS] Ledokoin"}}, {"id": "QueenLisa", "name": "QueenLisa", "special": false, "pts": {"arch": 1402205, "rusty": 4270280}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 283, "rusty": 45}, "names": {"rusty": "[BLS] QueenLisa"}}, {"id": "Drewuncle", "name": "Drewuncle", "special": false, "pts": {"arch": 1280103, "rusty": 5845828}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 290, "rusty": 39}, "names": {"rusty": "[BLS] Drewuncle"}}, {"id": "shadow_knights", "name": "shadow_knights", "special": false, "pts": {"arch": 999743, "rusty": 552000}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 306, "rusty": 66}, "names": {"rusty": "[BLS] shadow_knights"}}, {"id": "zhnb666", "name": "zhnb666", "special": false, "pts": {"arch": 976444, "rusty": 1827930}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 307, "rusty": 54}, "names": {"rusty": "[BLS]zhnb666"}}, {"id": "NotABite", "name": "NotABite", "special": false, "pts": {"arch": 901183, "rusty": 1227500}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 312, "rusty": 57}, "names": {"rusty": "[BLS] NotABite"}}, {"id": "Gundam777", "name": "Gundam777", "special": false, "pts": {"arch": 864000, "rusty": 864000}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 315, "rusty": 58}, "names": {"rusty": "[BLS]Gundam777"}}, {"id": "Slapsu", "name": "Slapsu", "special": false, "pts": {"arch": 576000, "rusty": 576000}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 351, "rusty": 65}, "names": {"rusty": "[BLS] Slapsu"}}, {"id": "BlackSt4R", "name": "BlackSt4R", "special": false, "pts": {"arch": 544000}, "st": {"arch": "auto"}, "ranks": {"arch": 354}, "names": {}}, {"id": "Vaelune", "name": "Vaelune", "special": false, "pts": {"arch": 536000, "rusty": 796000}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 355, "rusty": 59}, "names": {"rusty": "[BLS] Vaelune"}}, {"id": "monica05", "name": "monica05", "special": false, "pts": {"arch": 281536, "rusty": 2239718}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 370, "rusty": 52}, "names": {"rusty": "[BLS]monica05"}}, {"id": "eviman82rus", "name": "eviman82rus", "special": false, "pts": {"arch": 36000, "rusty": 742063}, "st": {"arch": "auto", "rusty": "penalized"}, "ranks": {"arch": 379, "rusty": 61}, "names": {"rusty": "[BLS]evilman82rus"}}, {"id": "[BLS] Rhiya", "name": "[BLS] Rhiya", "special": false, "pts": {"rusty": 42538517}, "st": {"rusty": "top"}, "ranks": {"rusty": 6}, "names": {}}, {"id": "[BLS] TirexXx", "name": "[BLS] TirexXx", "special": false, "pts": {"rusty": 7555954}, "st": {"rusty": "penalized"}, "ranks": {"rusty": 36}, "names": {}}, {"id": "[BLS] Valdimmos", "name": "[BLS] Valdimmos", "special": false, "pts": {"rusty": 480000}, "st": {"rusty": "penalized"}, "ranks": {"rusty": 67}, "names": {}}, {"id": "[BLS] บอส", "name": "[BLS] บอส", "special": false, "pts": {"rusty": 288000}, "st": {"rusty": "penalized"}, "ranks": {"rusty": 69}, "names": {}}]};
+
+const ST_META = {
+  'top':      {label:'топ-актив',              cls:'st-top'},
+  'active':   {label:'активный',               cls:'st-active'},
+  'medium':   {label:'средняя активность',     cls:'st-medium'},
+  'low':      {label:'низкая активность',      cls:'st-low'},
+  'tried':    {label:'старался, но мало силы', cls:'st-tried'},
+  'special':  {label:'особый',                 cls:'st-special'},
+  'penalized':{label:'оштрафован',             cls:'st-penalized'}
+};
+const ST_ORDER = ['top','active','medium','low','tried','special','penalized'];
+
+let state = null;
+let connected = false;
+const ui = {event:null, q:'', filter:'all', sort:'pts', editId:null, editEvent:null};
+
+function fmt(n){ return n==null ? '—' : Number(n).toLocaleString('ru-RU'); }
+function normKey(s){
+  s = String(s).toLowerCase().replace(/ё/g,'е');
+  s = s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  let out='';
+  for(const ch of s){
+    const o = ch.codePointAt(0);
+    if(/[a-z0-9]/.test(ch) || (o>=0x0400&&o<=0x04FF) || (o>=0x0E00&&o<=0x0E7F) || (o>=0x4E00&&o<=0x9FFF)) out+=ch;
+  }
+  while(out.startsWith('bls')) out = out.slice(3);
+  const alias = {'evilman82rus':'eviman82rus','wordvoid':'xodwordvoid'};
+  return alias[out]||out;
+}
+function ev(){ return state.events.find(e=>e.id===ui.event) || state.events[0]; }
+function meta(k){ return k in ST_META ? Object.assign({key:k}, ST_META[k]) : {label:k, cls:'st-none', key:k}; }
+
+function autoStatus(v, e){
+  if(v==null) return null;
+  const t=e.thresholds;
+  return v>=t.active ? 'active' : v>=t.medium ? 'medium' : v>=t.low ? 'low' : 'penalized';
+}
+function statusOf(p, e){
+  let s = p.st && p.st[e.id];
+  if(!s || s==='auto'){
+    const a = autoStatus(p.pts[e.id], e);
+    return a ? meta(a) : {label:'—', cls:'st-none', key:'none'};
+  }
+  return meta(s);
+}
+
+/* ---------- хранение ---------- */
+function persist(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+  if(connected && window.firebase){ try{ firebase.database().ref('activity_ledger').set(state); }catch(e){} }
+}
+function normalizeState(v){
+  v.events = v.events || [];
+  v.players = v.players || [];
+  v.pin = String(v.pin||'1234'); v.codeword = String(v.codeword||'doomsday');
+  return v;
+}
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+
+async function loadState(){
+  if(FB_CONFIG && FB_CONFIG.apiKey){
+    document.getElementById('loading').classList.remove('hidden');
+    try{
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');
+      firebase.initializeApp(FB_CONFIG);
+      const ref = firebase.database().ref('activity_ledger');
+      const snap = await ref.get();
+      if(snap.exists()){ state = normalizeState(snap.val()); }
+      else { state = structuredClone(DEFAULT_DATA); await ref.set(state); }
+      ref.on('value', s=>{ if(s.exists()){ state = normalizeState(s.val()); renderAll(); } });
+      connected = true;
+    }catch(e){ console.warn('Firebase недоступен:', e); }
+    document.getElementById('loading').classList.add('hidden');
+  }
+  if(!state){
+    try{ const raw = localStorage.getItem(LS_KEY); state = raw ? normalizeState(JSON.parse(raw)) : structuredClone(DEFAULT_DATA); }
+    catch(e){ state = structuredClone(DEFAULT_DATA); }
+  }
+  if(!state.events.length) state = structuredClone(DEFAULT_DATA);
+  if(!state.players.length) state.players = structuredClone(DEFAULT_DATA.players);
+}
+
+/* ---------- замок ---------- */
+function locked(){ return document.getElementById('lockpill').classList.contains('view'); }
+function toggleLock(){ if(locked()){ openDlg('dlgPin'); document.getElementById('pinInput').focus(); } else setLocked(true); }
+function setLocked(v){
+  const pill = document.getElementById('lockpill');
+  if(v){ pill.className='lockpill view'; pill.textContent='🔒 РЕЖИМ ПРОСМОТРА'; document.getElementById('btnLock').textContent='🔒 Режим просмотра'; }
+  else { pill.className='lockpill edit'; pill.textContent='🔓 РЕЖИМ РЕДАКТИРОВАНИЯ'; document.getElementById('btnLock').textContent='🔓 Выйти из редактирования'; }
+  document.getElementById('tblbox').classList.toggle('editable', !v);
+  renderAll();
+}
+function confirmPin(){
+  const val = document.getElementById('pinInput').value.trim();
+  if(val === state.pin){ closeDlg('dlgPin'); document.getElementById('pinErr').textContent=''; document.getElementById('pinInput').value=''; setLocked(false); }
+  else document.getElementById('pinErr').textContent='Неверный PIN';
+}
+function confirmCode(){
+  const val = document.getElementById('codeInput').value.trim().toLowerCase();
+  if(val && val === state.codeword.toLowerCase()){ document.getElementById('codeErr').textContent='Ваш PIN: '+state.pin; }
+  else document.getElementById('codeErr').textContent='Неверное кодовое слово';
+}
+
+/* ---------- диалоги ---------- */
+function openDlg(id){ document.getElementById(id).showModal(); }
+function closeDlg(id){ document.getElementById(id).close(); }
+
+/* ---------- отрисовка ---------- */
+function renderAll(){ renderLockHint(); renderTabs(); renderNote(); renderChips(); renderTable(); renderTotals(); renderStorageCard(); }
+function renderLockHint(){
+  document.getElementById('lockhint').textContent = locked()
+    ? 'Ведомость открыта в режиме просмотра. Чтобы вносить очки и изменения, нажмите на замок и введите PIN.'
+    : 'Редактирование включено: можно менять очки, статусы и состав участников.';
+}
+function renderStorageCard(){
+  const e = ev();
+  document.getElementById('storageCard').innerHTML = (connected
+    ? '<b>Синхронизация включена:</b> данные хранятся в вашей базе Firebase и обновляются у всех участников в реальном времени. '
+    : '<b>Где живут данные:</b> пока — в памяти вашего браузера (localStorage), ничего не уходит в сеть. Для общей ведомости на всех устройствах вставьте конфиг Firebase в константу <code>FB_CONFIG</code> в начале скрипта — приложение само переключится на облачную синхронизацию. ') +
+    'PIN защищает от случайного редактирования; сброс PIN возможен только по кодовому слову.<br>' +
+    '<span class="em">Как считаются статусы:</span> активный — от '+fmt(e.thresholds.active)+'; средняя активность — от '+fmt(e.thresholds.medium)+'; низкая активность — от '+fmt(e.thresholds.low)+'; оштрафован — ниже '+fmt(e.thresholds.low)+'. Пороги меняются в настройках.';
+}
+function participants(e){ return state.players.filter(p=>e.id in p.pts); }
+function dispName(p,e){ return (p.names && p.names[e.id]) || p.name; }
+function renderTabs(){
+  const box = document.getElementById('tabs'); box.innerHTML='';
+  state.events.forEach(e=>{
+    const cnt = participants(e).length;
+    const b = document.createElement('button');
+    b.className = 'tab'+(e.id===ui.event?' active':'');
+    b.innerHTML = esc(e.title)+'<span class="cnt">· '+cnt+'</span>';
+    b.onclick = ()=>{ ui.event=e.id; ui.filter='all'; ui.q=''; document.getElementById('q').value=''; document.getElementById('f').value='all'; renderAll(); };
+    if(!locked()) b.oncontextmenu = (ev2)=>{ ev2.preventDefault(); openEventEditor(e); };
+    box.appendChild(b);
+  });
+  if(!locked()){
+    const add = document.createElement('button');
+    add.className='tab add'; add.textContent='+ событие';
+    add.onclick = ()=>openEventEditor(null);
+    box.appendChild(add);
+  }
+}
+function renderNote(){ document.getElementById('evNote').innerHTML = esc(ev().note||''); }
+function renderChips(){
+  const e = ev(); const list = participants(e);
+  const total = list.reduce((s,p)=>s+p.pts[e.id],0);
+  const avg = list.length ? Math.round(total/list.length) : 0;
+  let mx=null, mn=null;
+  list.forEach(p=>{ if(mx==null||p.pts[e.id]>mx[0]) mx=[p.pts[e.id], dispName(p,e)]; if(mn==null||p.pts[e.id]<mn[0]) mn=[p.pts[e.id], dispName(p,e)]; });
+  const crit = list.filter(p=>p.pts[e.id] < e.thresholds.critical).length;
+  const rew = e.rewardMin ? list.filter(p=>p.pts[e.id] >= e.rewardMin).length : null;
+  document.getElementById('chips').innerHTML =
+    chip('Участников', list.length) +
+    chip('Всего очков', fmt(total)) +
+    chip('Средний', fmt(avg)) +
+    chip('Максимум', fmt(mx?mx[0]:0), mx?mx[1]:'') +
+    chip('Минимум', fmt(mn?mn[0]:0), mn?mn[1]:'') +
+    chip('Ниже критического', crit, 'порог '+fmt(e.thresholds.critical)) +
+    (rew!=null ? chip('Претендентов на награду', rew, 'от '+fmt(e.rewardMin)) : '');
+  function chip(k,v,s){ return '<div class="chip"><div class="k">'+k+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+esc(s)+'</div>':'')+'</div>'; }
+}
+function renderTable(){
+  const e = ev();
+  let list = participants(e).slice();
+  if(ui.q.trim()){ const q=ui.q.trim().toLowerCase(); list=list.filter(p=>(dispName(p,e)+' '+p.name).toLowerCase().includes(q)); }
+  if(ui.filter!=='all') list=list.filter(p=>statusOf(p,e).key===ui.filter);
+  if(ui.sort==='name') list.sort((a,b)=>dispName(a,e).localeCompare(dispName(b,e),'ru'));
+  else list.sort((a,b)=>b.pts[e.id]-a.pts[e.id]);
+  let html = '<thead><tr><th>Место</th><th onclick="setSort(\'name\')">Игрок</th><th class="num" onclick="setSort(\'pts\')">Очки</th><th>Статус</th>'+(locked()?'':'<th></th>')+'</tr></thead><tbody>';
+  list.forEach((p,i)=>{
+    const st = statusOf(p,e);
+    const rew = e.rewardMin!=null ? (p.pts[e.id]>=e.rewardMin ? '<span class="badge-reward rew-yes">награда ✓</span>' : '<span class="badge-reward rew-no">без награды</span>') : '';
+    html += '<tr>'+
+      '<td><span class="place">'+(i+1)+'</span></td>'+
+      '<td><span class="pname">'+esc(dispName(p,e))+'</span>'+(p.special?'<span class="badge-spec" title="Особый участник">⭐ особый</span>':'')+(p.notes?' <span class="muted" title="'+esc(p.notes)+'">✎</span>':'')+'</td>'+
+      '<td class="num"><span class="points" onclick="openPlayer(\''+esc(p.id)+'\')" title="Нажмите, чтобы изменить">'+fmt(p.pts[e.id])+'</span></td>'+
+      '<td><span class="pill '+st.cls+'">'+esc(st.label)+'</span></td>'+
+      (locked()?'':'<td><button class="rowbtn" onclick="openPlayer(\''+esc(p.id)+'\')">✎</button><button class="rowbtn del" onclick="deletePlayer(\''+esc(p.id)+'\')">✕</button></td>')+
+    '</tr>';
+  });
+  document.getElementById('tbl').innerHTML = html+'</tbody>';
+  document.getElementById('emptyBox').classList.toggle('hidden', list.length>0);
+}
+function setSort(v){ ui.sort = (ui.sort===v && v==='pts') ? 'pts' : v; renderTable(); }
+function renderTotals(){
+  const e = ev(); const list = participants(e);
+  const total = list.reduce((s,p)=>s+p.pts[e.id],0);
+  const avg = list.length?Math.round(total/list.length):0;
+  let mx=null,mn=null;
+  list.forEach(p=>{ if(mx==null||p.pts[e.id]>mx[0]) mx=[p.pts[e.id],dispName(p,e)]; if(mn==null||p.pts[e.id]<mn[0]) mn=[p.pts[e.id],dispName(p,e)]; });
+  const crit = list.filter(p=>p.pts[e.id]<e.thresholds.critical).length;
+  const counts={};
+  list.forEach(p=>{ const k=statusOf(p,e).key; counts[k]=(counts[k]||0)+1; });
+  document.getElementById('totalsList').innerHTML =
+    li('Игроков в событии', list.length)+
+    li('Всего очков', fmt(total))+
+    li('Средний результат', fmt(avg))+
+    li('Максимум', mx?fmt(mx[0])+' ('+esc(mx[1])+')':'—')+
+    li('Минимум', mn?fmt(mn[0])+' ('+esc(mn[1])+')':'—')+
+    li('Ниже порога '+fmt(e.thresholds.critical), crit);
+  let sb='';
+  ST_ORDER.forEach(k=>{ if(counts[k]) sb += li(meta(k).label, counts[k]); });
+  if(counts['none']) sb += li('без результата', counts['none']);
+  document.getElementById('statusBreak').innerHTML = sb || li('—','0');
+  document.getElementById('legend').innerHTML = ST_ORDER.map(k=>'<span class="pill '+meta(k).cls+'">'+esc(meta(k).label)+'</span>').join('');
+  function li(k,v){ return '<li><span>'+k+'</span><span>'+v+'</span></li>'; }
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- участники ---------- */
+function openPlayer(id){
+  if(locked()) return;
+  const e = ev();
+  const p = id ? state.players.find(x=>x.id===id) : null;
+  ui.editId = id;
+  document.getElementById('plTitle').textContent = p ? 'Участник — '+dispName(p,e) : 'Новый участник';
+  document.getElementById('plSub').textContent = p ? 'Меняйте очки, статус и имя. Очистите поле очков, чтобы убрать игрока из события.' : 'Участник появится в ростере легиона с результатом в текущем событии.';
+  document.getElementById('plId').value = p?p.id:'';
+  document.getElementById('plName').value = p?p.name:'';
+  document.getElementById('plAlias').value = p && p.names && p.names[e.id] ? p.names[e.id] : '';
+  document.getElementById('plPts').value = p && p.pts[e.id]!=null ? p.pts[e.id] : '';
+  const sel = document.getElementById('plSt');
+  sel.innerHTML = '<option value="auto">Авто (по порогам)</option>' + ST_ORDER.map(k=>'<option value="'+k+'">'+ST_META[k].label+'</option>').join('');
+  sel.value = p && p.st && p.st[e.id] ? p.st[e.id] : 'auto';
+  document.getElementById('plSpecial').checked = p ? !!p.special : false;
+  document.getElementById('plNote').value = p && p.notes ? p.notes : '';
+  document.getElementById('plDel').classList.toggle('hidden', !p);
+  document.getElementById('plErr').textContent='';
+  openDlg('dlgPlayer');
+}
+function savePlayer(){
+  const e = ev();
+  const name = document.getElementById('plName').value.trim();
+  if(!name){ document.getElementById('plErr').textContent='Укажите имя'; return; }
+  let p = ui.editId ? state.players.find(x=>x.id===ui.editId) : null;
+  if(!p){
+    const base = normKey(name);
+    if(state.players.some(x=>normKey(x.name)===base)){ document.getElementById('plErr').textContent='Такой игрок уже есть в ростере'; return; }
+    p = {id:'p'+Date.now()+Math.random().toString(36).slice(2,6), name, special:false, pts:{}, st:{}, ranks:{}, names:{}};
+    state.players.push(p);
+  }
+  p.name = name;
+  const alias = document.getElementById('plAlias').value.trim();
+  if(alias && alias!==name) p.names[e.id]=alias; else if(p.names) delete p.names[e.id];
+  const ptsRaw = document.getElementById('plPts').value.trim();
+  if(ptsRaw===''){ delete p.pts[e.id]; delete p.st[e.id]; }
+  else { p.pts[e.id] = Math.max(0, parseInt(ptsRaw,10)||0);
+         const st = document.getElementById('plSt').value; if(st==='auto') delete p.st[e.id]; else p.st[e.id]=st; }
+  p.special = document.getElementById('plSpecial').checked;
+  const note = document.getElementById('plNote').value.trim();
+  if(note) p.notes=note; else delete p.notes;
+  persist(); closeDlg('dlgPlayer'); renderAll();
+}
+function deletePlayer(id){
+  id = id||ui.editId;
+  const p = state.players.find(x=>x.id===id);
+  if(!p) return;
+  if(!confirm('Удалить участника «'+p.name+'» из ростера целиком (все события)?')) return;
+  state.players = state.players.filter(x=>x.id!==id);
+  persist(); closeDlg('dlgPlayer'); renderAll();
+}
+
+/* ---------- события ---------- */
+function openEventEditor(e){
+  if(locked()) return;
+  ui.editEvent = e ? e.id : null;
+  document.getElementById('evTitle').textContent = e ? 'Событие — '+e.title : 'Новое событие';
+  document.getElementById('evName').value = e?e.title:'';
+  document.getElementById('evNoteText').value = e?(e.note||''):'';
+  const t = e?e.thresholds:DEFAULT_DATA.events[0].thresholds;
+  document.getElementById('evAct').value = t.active;
+  document.getElementById('evMed').value = t.medium;
+  document.getElementById('evLow').value = t.low;
+  document.getElementById('evCrit').value = t.critical;
+  document.getElementById('evReward').value = e&&e.rewardMin!=null?e.rewardMin:0;
+  document.getElementById('evDel').classList.toggle('hidden', !e || state.events.length<2);
+  document.getElementById('evErr').textContent='';
+  openDlg('dlgEvent');
+}
+function saveEvent(){
+  const name = document.getElementById('evName').value.trim();
+  if(!name){ document.getElementById('evErr').textContent='Укажите название'; return; }
+  let e = ui.editEvent ? state.events.find(x=>x.id===ui.editEvent) : null;
+  if(!e){
+    let id = 'ev'+Date.now(); while(state.events.some(x=>x.id===id)) id+='x';
+    e = {id, thresholds:{}}; state.events.push(e); ui.event = id;
+  }
+  e.title = name;
+  e.note = document.getElementById('evNoteText').value.trim();
+  e.rewardMin = parseInt(document.getElementById('evReward').value,10)||null;
+  e.thresholds = {
+    active: parseInt(document.getElementById('evAct').value,10)||0,
+    medium: parseInt(document.getElementById('evMed').value,10)||0,
+    low: parseInt(document.getElementById('evLow').value,10)||0,
+    critical: parseInt(document.getElementById('evCrit').value,10)||0
+  };
+  persist(); closeDlg('dlgEvent'); renderAll();
+}
+function deleteEvent(){
+  if(state.events.length<2) return;
+  const e = state.events.find(x=>x.id===ui.editEvent);
+  if(!confirm('Удалить событие «'+e.title+'»? Результаты участников в нём будут потеряны.')) return;
+  state.events = state.events.filter(x=>x.id!==e.id);
+  ui.event = state.events[0].id;
+  persist(); closeDlg('dlgEvent'); renderAll();
+}
+
+/* ---------- настройки и данные ---------- */
+function openSettings(){
+  if(locked()) return;
+  document.getElementById('stPin').value = '';
+  document.getElementById('stCode').value = state.codeword;
+  const t = ev().thresholds;
+  document.getElementById('stAct').value = t.active;
+  document.getElementById('stMed').value = t.medium;
+  document.getElementById('stLow').value = t.low;
+  document.getElementById('stCrit').value = t.critical;
+  document.getElementById('stErr').textContent='';
+  openDlg('dlgSettings');
+}
+function saveSettings(){
+  const p = document.getElementById('stPin').value.trim();
+  const c = document.getElementById('stCode').value.trim();
+  const e = ev();
+  e.thresholds = {
+    active: parseInt(document.getElementById('stAct').value,10)||0,
+    medium: parseInt(document.getElementById('stMed').value,10)||0,
+    low: parseInt(document.getElementById('stLow').value,10)||0,
+    critical: parseInt(document.getElementById('stCrit').value,10)||0
+  };
+  if(p) state.pin = p;
+  if(c) state.codeword = c;
+  persist(); closeDlg('dlgSettings'); renderAll();
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'activity_ledger_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function importJSON(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const v = JSON.parse(r.result);
+      if(!v.events||!v.players) throw 0;
+      if(!confirm('Заменить текущие данные импортируемыми?')) return;
+      state = normalizeState(v);
+      ui.event = state.events[0].id;
+      persist(); renderAll();
+    }catch(e){ alert('Не удалось прочитать файл: это не ведомость ACTIVITY LEDGER'); }
+    inp.value='';
+  };
+  r.readAsText(f);
+}
+function exportCSV(){
+  const e = ev();
+  const list = participants(e).slice().sort((a,b)=>b.pts[e.id]-a.pts[e.id]);
+  let csv = 'Место;Игрок;Очки;Статус\n';
+  list.forEach((p,i)=>{ csv += (i+1)+';"'+dispName(p,e)+'";'+p.pts[e.id]+';"'+statusOf(p,e).label+'"\n'; });
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'activity_'+e.id+'.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ---------- запуск ---------- */
+(async function(){
+  await loadState();
+  ui.event = state.events[0].id;
+  setLocked(true);
+  renderAll();
+})();
+</script>
+</body>
+</html>
